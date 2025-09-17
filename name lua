@@ -1,0 +1,246 @@
+-- Script de Menú Emergente para Roblox
+-- Cargado desde GitHub con loadstring
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+
+-- Variables globales
+local speedEnabled = false
+local invisibilityEnabled = false
+local currentSpeed = 16
+
+-- Crear ScreenGui principal
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MenuEmergente"
+screenGui.Parent = player.PlayerGui
+
+-- Función para crear frames movibles
+local function createMovableFrame(name, size, position)
+    local frame = Instance.new("Frame")
+    frame.Name = name
+    frame.Size = size
+    frame.Position = position
+    frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    frame.BorderSizePixel = 0
+    frame.Active = true
+    frame.Draggable = true
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 10)
+    corner.Parent = frame
+    
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(100, 100, 100)
+    stroke.Thickness = 2
+    stroke.Parent = frame
+    
+    return frame
+end
+
+-- Función para crear botones
+local function createButton(parent, text, size, position, callback)
+    local button = Instance.new("TextButton")
+    button.Name = text
+    button.Size = size
+    button.Position = position
+    button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    button.BorderSizePixel = 0
+    button.Text = text
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.TextScaled = true
+    button.Font = Enum.Font.SourceSansBold
+    button.Parent = parent
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = button
+    
+    button.MouseButton1Click:Connect(callback)
+    
+    -- Efecto hover
+    button.MouseEnter:Connect(function()
+        local tween = TweenService:Create(button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(70, 70, 70)})
+        tween:Play()
+    end)
+    
+    button.MouseLeave:Connect(function()
+        local tween = TweenService:Create(button, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(50, 50, 50)})
+        tween:Play()
+    end)
+    
+    return button
+end
+
+-- Función para crear título
+local function createTitle(parent, text)
+    local title = Instance.new("TextLabel")
+    title.Name = "Titulo"
+    title.Size = UDim2.new(1, 0, 0, 40)
+    title.Position = UDim2.new(0, 0, 0, 0)
+    title.BackgroundTransparency = 1
+    title.Text = text
+    title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    title.TextScaled = true
+    title.Font = Enum.Font.SourceSansBold
+    title.Parent = parent
+    
+    return title
+end
+
+-- Crear menú principal
+local mainFrame = createMovableFrame("MenuPrincipal", UDim2.new(0, 200, 0, 300), UDim2.new(0, 50, 0, 50))
+mainFrame.Parent = screenGui
+
+createTitle(mainFrame, "MENÚ DE FUNCIONES")
+
+-- Botón de Invisibilidad
+createButton(mainFrame, "Invisibilidad", UDim2.new(1, -20, 0, 40), UDim2.new(0, 10, 0, 60), function()
+    invisibilityEnabled = not invisibilityEnabled
+    
+    if invisibilityEnabled then
+        player.Character.HumanoidRootPart.Transparency = 1
+        for _, part in pairs(player.Character:GetChildren()) do
+            if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                part.Transparency = 1
+            elseif part:IsA("Accessory") then
+                part.Handle.Transparency = 1
+            end
+        end
+    else
+        player.Character.HumanoidRootPart.Transparency = 0
+        for _, part in pairs(player.Character:GetChildren()) do
+            if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                part.Transparency = 0
+            elseif part:IsA("Accessory") then
+                part.Handle.Transparency = 0
+            end
+        end
+    end
+end)
+
+-- Botón de Velocidad
+createButton(mainFrame, "Velocidad", UDim2.new(1, -20, 0, 40), UDim2.new(0, 10, 0, 110), function()
+    -- Crear submenú de velocidad
+    local speedFrame = createMovableFrame("MenuVelocidad", UDim2.new(0, 250, 0, 200), UDim2.new(0, mouse.X, 0, mouse.Y))
+    speedFrame.Parent = screenGui
+    
+    createTitle(speedFrame, "CONTROL DE VELOCIDAD")
+    
+    -- Botón Normal
+    createButton(speedFrame, "Velocidad Normal", UDim2.new(1, -20, 0, 35), UDim2.new(0, 10, 0, 50), function()
+        player.Character.Humanoid.WalkSpeed = 16
+        currentSpeed = 16
+        speedEnabled = false
+    end)
+    
+    -- Botón Rápido
+    createButton(speedFrame, "Velocidad Rápida", UDim2.new(1, -20, 0, 35), UDim2.new(0, 10, 0, 95), function()
+        player.Character.Humanoid.WalkSpeed = 50
+        currentSpeed = 50
+        speedEnabled = true
+    end)
+    
+    -- Botón Súper Rápido
+    createButton(speedFrame, "Súper Velocidad", UDim2.new(1, -20, 0, 35), UDim2.new(0, 10, 0, 140), function()
+        player.Character.Humanoid.WalkSpeed = 100
+        currentSpeed = 100
+        speedEnabled = true
+    end)
+    
+    -- Botón Cerrar
+    createButton(speedFrame, "Cerrar", UDim2.new(1, -20, 0, 30), UDim2.new(0, 10, 0, 180), function()
+        speedFrame:Destroy()
+    end)
+end)
+
+-- Botón de Teletransportación
+createButton(mainFrame, "Teletransporte", UDim2.new(1, -20, 0, 40), UDim2.new(0, 10, 0, 160), function()
+    -- Crear submenú de teletransporte
+    local teleportFrame = createMovableFrame("MenuTeletransporte", UDim2.new(0, 250, 0, 250), UDim2.new(0, mouse.X, 0, mouse.Y))
+    teleportFrame.Parent = screenGui
+    
+    createTitle(teleportFrame, "TELETRANSPORTACIÓN")
+    
+    -- Botón Spawn
+    createButton(teleportFrame, "Ir al Spawn", UDim2.new(1, -20, 0, 35), UDim2.new(0, 10, 0, 50), function()
+        player.Character.HumanoidRootPart.CFrame = workspace.SpawnLocation.CFrame + Vector3.new(0, 5, 0)
+    end)
+    
+    -- Botón Centro del Mapa
+    createButton(teleportFrame, "Centro del Mapa", UDim2.new(1, -20, 0, 35), UDim2.new(0, 10, 0, 95), function()
+        player.Character.HumanoidRootPart.CFrame = CFrame.new(0, 50, 0)
+    end)
+    
+    -- Botón Arriba
+    createButton(teleportFrame, "Teletransporte Arriba", UDim2.new(1, -20, 0, 35), UDim2.new(0, 10, 0, 140), function()
+        local currentPos = player.Character.HumanoidRootPart.Position
+        player.Character.HumanoidRootPart.CFrame = CFrame.new(currentPos.X, currentPos.Y + 100, currentPos.Z)
+    end)
+    
+    -- Botón Donde Apuntas
+    createButton(teleportFrame, "Donde Apuntas", UDim2.new(1, -20, 0, 35), UDim2.new(0, 10, 0, 185), function()
+        local ray = workspace:Raycast(player.Character.HumanoidRootPart.Position, mouse.Hit.Position - player.Character.HumanoidRootPart.Position)
+        if ray then
+            player.Character.HumanoidRootPart.CFrame = CFrame.new(ray.Position + Vector3.new(0, 5, 0))
+        end
+    end)
+    
+    -- Botón Cerrar
+    createButton(teleportFrame, "Cerrar", UDim2.new(1, -20, 0, 30), UDim2.new(0, 10, 0, 225), function()
+        teleportFrame:Destroy()
+    end)
+end)
+
+-- Botón de Cerrar Menú Principal
+createButton(mainFrame, "Cerrar Menú", UDim2.new(1, -20, 0, 40), UDim2.new(0, 10, 0, 210), function()
+    mainFrame:Destroy()
+end)
+
+-- Botón de Minimizar
+createButton(mainFrame, "Minimizar", UDim2.new(1, -20, 0, 40), UDim2.new(0, 10, 0, 260), function()
+    if mainFrame.Size.Y.Offset == 300 then
+        mainFrame.Size = UDim2.new(0, 200, 0, 50)
+        for _, child in pairs(mainFrame:GetChildren()) do
+            if child:IsA("TextButton") and child.Name ~= "Minimizar" then
+                child.Visible = false
+            end
+        end
+    else
+        mainFrame.Size = UDim2.new(0, 200, 0, 300)
+        for _, child in pairs(mainFrame:GetChildren()) do
+            if child:IsA("TextButton") then
+                child.Visible = true
+            end
+        end
+    end
+end)
+
+-- Función para mantener la velocidad después de morir
+player.CharacterAdded:Connect(function(character)
+    character:WaitForChild("Humanoid")
+    if speedEnabled then
+        character.Humanoid.WalkSpeed = currentSpeed
+    end
+end)
+
+-- Función para mantener la invisibilidad después de morir
+player.CharacterAdded:Connect(function(character)
+    character:WaitForChild("HumanoidRootPart")
+    if invisibilityEnabled then
+        character.HumanoidRootPart.Transparency = 1
+        for _, part in pairs(character:GetChildren()) do
+            if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                part.Transparency = 1
+            elseif part:IsA("Accessory") then
+                part.Handle.Transparency = 1
+            end
+        end
+    end
+end)
+
+print("Menú emergente cargado desde GitHub correctamente!")
